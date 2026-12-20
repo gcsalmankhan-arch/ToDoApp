@@ -225,3 +225,15 @@ o	Expected: App catches exception, prints stack trace, and starts with empty lis
 •	Concurrent access: Single-user app; no concurrency control. If multiple instances edit the same file, last write wins and data corruption may occur.
 
 
+
+
+## Security hardening
+
+- Deserialization uses a restrictive Java ObjectInputFilter allowlist and limits on file size, depth, references, and arrays.
+- Loaded task objects are validated before use.
+- Task title, description, and category lengths are limited to 120, 1,000, and 60 characters.
+- Task data is written through a temporary file and atomic replacement where supported. Owner-only POSIX permissions are applied where supported.
+- .gitignore excludes local task data, build output, temporary files, logs, and common IDE metadata.
+- A CodeQL workflow is included for Java analysis. Verify its first successful run in GitHub Actions and Security before treating scanning as active.
+
+The task data file is not encrypted by this application. Protect the operating-system account and use full-disk encryption where available.
