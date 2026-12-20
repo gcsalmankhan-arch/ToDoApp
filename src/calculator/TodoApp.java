@@ -156,13 +156,9 @@ public class TodoApp extends JFrame {
 
     private void addTask() {
         String title = titleField.getText().trim();
-        if (title.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Title is required");
-            return;
-        }
-
         String desc = descField.getText().trim();
         String cat = (String) categoryBox.getSelectedItem();
+        if (!validateTaskInput(title, desc, cat)) return;
         Date d = (Date) dueSpinner.getValue();
         LocalDate due = Instant.ofEpochMilli(d.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
         Task.Priority pr = (Task.Priority) priorityBox.getSelectedItem();
@@ -171,6 +167,26 @@ public class TodoApp extends JFrame {
         tasks.add(t);
         refreshModel();
         clearInputs();
+    }
+
+    private boolean validateTaskInput(String title, String description, String category) {
+        if (title.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Title is required.");
+            return false;
+        }
+        if (title.length() > Task.MAX_TITLE_LENGTH) {
+            JOptionPane.showMessageDialog(this, "Title cannot exceed " + Task.MAX_TITLE_LENGTH + " characters.");
+            return false;
+        }
+        if (description.length() > Task.MAX_DESCRIPTION_LENGTH) {
+            JOptionPane.showMessageDialog(this, "Description cannot exceed " + Task.MAX_DESCRIPTION_LENGTH + " characters.");
+            return false;
+        }
+        if (category != null && category.length() > Task.MAX_CATEGORY_LENGTH) {
+            JOptionPane.showMessageDialog(this, "Category cannot exceed " + Task.MAX_CATEGORY_LENGTH + " characters.");
+            return false;
+        }
+        return true;
     }
 
     private void editSelectedTask() {
@@ -196,14 +212,13 @@ public class TodoApp extends JFrame {
 
         if (option == JOptionPane.OK_OPTION) {
             String newTitle = titleField.getText().trim();
-            if (newTitle.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Title required");
-                return;
-            }
+            String newDescription = descField.getText().trim();
+            String newCategory = (String) categoryBox.getSelectedItem();
+            if (!validateTaskInput(newTitle, newDescription, newCategory)) return;
 
             t.setTitle(newTitle);
-            t.setDescription(descField.getText().trim());
-            t.setCategory((String) categoryBox.getSelectedItem());
+            t.setDescription(newDescription);
+            t.setCategory(newCategory);
             Date d = (Date) dueSpinner.getValue();
             t.setDueDate(Instant.ofEpochMilli(d.getTime()).atZone(ZoneId.systemDefault()).toLocalDate());
             t.setPriority((Task.Priority) priorityBox.getSelectedItem());
