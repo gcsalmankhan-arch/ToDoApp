@@ -36,7 +36,7 @@ o	Completed flag (true/false)
  
 5.	Toggle Complete — Mark or unmark a task completed. Completed tasks visually differ (e.g., green title or checkmark).
  
-6.	Persist Data — Save to disk in the user home directory at ~/.todoapp_tasks.dat using Java object serialization. Load at startup.
+6.	Persist Data — Save to disk in the user home directory at ~/.todoapp_task.dat using Java object serialization. Load at startup.
 7.	Sort Tasks — Sorting options available: None, Priority, Due Date, Title. Sorting rearranges the in-memory list and updates the UI.
  
 8.	Due Date Selection — JSpinner configured to edit date in yyyy-MM-dd format.
@@ -92,7 +92,7 @@ Design notes
 6.2 Storage (file: Storage.java)
 Purpose: Read/write ArrayList<Task> to disk.
 Key fields
-•	Path file — default location: Path.of(System.getProperty("user.home"), ".todoapp_tasks.dat").
+•	Path file — default location: Path.of(System.getProperty("user.home"), ".todoapp_task.dat").
 Methods
 •	ArrayList<Task> load() — if file exists, reads an ObjectInputStream and returns deserialized ArrayList<Task>. On error returns new empty list.
 •	void save(ArrayList<Task> tasks) — writes tasks using ObjectOutputStream.
@@ -129,7 +129,7 @@ o	If selected, panel background changes; if completed, title gets greenish color
 7. Persistence Format & Rationale
 7.1 Format used
 •	Java object serialization (ObjectOutputStream / ObjectInputStream) storing a ArrayList<Task>.
-•	File: ~/.todoapp_tasks.dat
+•	File: ~/.todoapp_task.dat
 7.2 Why this format
 •	Simplicity for lab scope, no external dependencies.
 •	Keeps object graph intact (LocalDate, enums, strings).
@@ -170,7 +170,7 @@ o	Provide export/import (CSV/JSON).
 11.	Sorting: choose from Sort by dropdown to reorder tasks.
 12.	Dark mode toggle: click Dark Mode / Light Mode button — UI updates.
 8.5 Data persistence
-•	On normal application close, tasks are automatically saved to ~/.todoapp_tasks.dat.
+•	On normal application close, tasks are automatically saved to ~/.todoapp_task.dat.
 •	On next start, saved tasks are loaded automatically.
 8.6 Git – Version Control Usage
 Git was used to manage version control for the TODO List application by tracking changes made during development. The project’s Git repository was initialized inside NetBeans, allowing each update—such as adding new features, modifying code, or fixing errors—to be committed with meaningful messages. This helped maintain a clear history of progress and ensured that earlier versions could be restored if needed. By using Git’s built-in tools in NetBeans, the development process became more organized, traceable, and reliable, fulfilling the requirement of implementing proper version control within the project.
@@ -225,3 +225,15 @@ o	Expected: App catches exception, prints stack trace, and starts with empty lis
 •	Concurrent access: Single-user app; no concurrency control. If multiple instances edit the same file, last write wins and data corruption may occur.
 
 
+
+
+## Security hardening (assignment update)
+
+- Deserialization is restricted with a Java `ObjectInputFilter` allowlist and limits on depth, references, arrays, and file size.
+- Loaded task objects are validated before use.
+- Task titles, descriptions, and categories have maximum lengths (120, 1000, and 60 characters).
+- Task files are written through a temporary file and atomic replacement where supported. POSIX owner-only file permissions are applied where the platform supports them.
+- `.gitignore` excludes build output, IDE metadata, logs, temporary files, and the local task data file.
+- A CodeQL workflow is included for Java static analysis on pushes, pull requests, and a weekly schedule. It must be pushed to GitHub and its first run checked in the Actions/Security tabs.
+
+The task file is not encrypted by this application. Protect the operating-system account and use full-disk encryption where available.

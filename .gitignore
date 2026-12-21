@@ -1,2 +1,12 @@
 /build/
+/dist/
 /nbproject/private/
+*.class
+*.log
+*.tmp
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.todoapp_task.dat
+.todoapp_task.dat.tmp
